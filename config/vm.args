@@ -1,2 +1,0 @@
--sname environmental_factors
--kernel inet_dist_use_interface {127,0,0,1}
