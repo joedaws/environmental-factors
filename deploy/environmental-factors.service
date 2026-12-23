@@ -1,4 +1,4 @@
-# The game server. It has no network of its own: Caddy hands it visitors through
+# The game server. It has no network of its own: nginx hands it visitors through
 # a socket file. It cannot see the other apps on the machine or its own code's
 # owner, and it cannot use more than its share of memory and processor.
 [Unit]
@@ -17,7 +17,7 @@ TimeoutStopSec=30s
 
 StateDirectory=environmental-factors
 StateDirectoryMode=0700
-# Caddy and the updater are in the group, and only reach the socket.
+# nginx (www-data) and the updater are in the group, and only reach the socket.
 RuntimeDirectory=environmental-factors
 RuntimeDirectoryMode=0750
 UMask=0007
