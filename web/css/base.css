@@ -1,0 +1,81 @@
+@font-face { font-family: 'Patrick Hand'; src: url('/fonts/patrick-hand.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Atkinson'; src: url('/fonts/atkinson-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Atkinson'; font-weight: 700; src: url('/fonts/atkinson-700.woff2') format('woff2'); font-display: swap; }
+
+:root {
+    color-scheme: light;
+    --paper: #f7f2e3;
+    --paper-raised: #fffcf2;
+    --paper-shade: #ebe4cf;
+    --ink: #2a3a9c;
+    --ink-deep: #1a2461;
+    --ink-soft: #5b659b;
+    --ink-faint: #c3c6d9;
+    --crayon: #bd2c43;
+    --crayon-wash: #f9e2df;
+    --leaf: #2c7353;
+    --leaf-wash: #dfeedd;
+    --marker: #ffd95c;
+    --hand: 'Patrick Hand', 'Comic Sans MS', cursive;
+    --body: 'Atkinson', system-ui, sans-serif;
+    /* Uneven corners, so boxes look drawn by hand. */
+    --sketch: 14px 22px 12px 26px / 24px 12px 22px 14px;
+    --sketch-small: 9px 14px 8px 15px / 14px 8px 14px 9px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink-deep);
+    font: 1rem/1.45 var(--body);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+body.is-disconnected::before {
+    content: 'Connection lost. Reconnecting…'; position: fixed; inset: 0 0 auto; z-index: 30;
+    padding: .4rem; text-align: center; background: var(--marker); font-weight: 700;
+}
+h1, h2, h3, h4 { font-family: var(--hand); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.25rem; color: var(--ink); }
+h4 { font-size: 1.05rem; margin-top: .6rem; }
+p { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 1px; box-shadow: 0 0 0 5px var(--ink); }
+
+.loading { padding: 30vh 1rem; text-align: center; font: 1.4rem var(--hand); color: var(--ink); }
+.hint { color: var(--ink-soft); font-size: .9rem; }
+.is-mine { --side: var(--ink); --side-wash: #e3e6f7; }
+.is-rival { --side: var(--crayon); --side-wash: var(--crayon-wash); }
+.is-harmony { --side: var(--leaf); --side-wash: var(--leaf-wash); }
+
+.icon { width: 1.5em; height: 1.5em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.icon-strike { stroke-width: 2; }
+
+.button {
+    min-height: 44px; padding: .35rem 1rem; font: 1.15rem/1.1 var(--hand); cursor: pointer;
+    background: var(--paper-raised); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--sketch-small);
+    touch-action: manipulation;
+}
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button:disabled { opacity: .45; cursor: not-allowed; }
+.button-main { background: var(--ink); color: var(--paper-raised); }
+.button-rival { color: var(--crayon); border-color: var(--crayon); }
+.button-quiet { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Touch screens leave the last button touched hovering. */
+@media (hover: hover) {
+    .button:hover:not(:disabled) { background: #e3e6f7; }
+    .button-main:hover:not(:disabled) { background: var(--ink-deep); }
+    .button-rival:hover:not(:disabled) { background: var(--crayon-wash); }
+}
+
+.panel { padding: .9rem 0; border-top: 2px solid var(--ink-faint); display: grid; gap: .5rem; align-content: start; }
+.panel > summary { font: 1.25rem var(--hand); color: var(--ink); cursor: pointer; min-height: 32px; }
+
+#notices { position: fixed; z-index: 40; inset: auto 1rem max(1rem, env(safe-area-inset-bottom)); display: grid; gap: .5rem; justify-items: center; pointer-events: none; }
+.notice { max-width: 30rem; padding: .6rem 1rem; background: var(--ink-deep); color: var(--paper-raised); border-radius: var(--sketch-small); }
+.notice.is-error { background: var(--crayon); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

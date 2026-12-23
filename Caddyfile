@@ -1,0 +1,27 @@
+# Caddy serves the page and passes the API and WebSocket on to Cowboy.
+# Set EF_SITE to a domain name to serve it over HTTPS.
+{
+	admin off
+}
+
+{$EF_SITE::8080} {
+	encode gzip
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	@backend path /ws /api/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:{$EF_PORT:8081}
+	}
+
+	handle {
+		header Cache-Control no-cache
+		header /fonts/* Cache-Control "public, max-age=2592000"
+		root * {$EF_WEB_ROOT:web}
+		file_server
+	}
+}

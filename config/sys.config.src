@@ -1,0 +1,11 @@
+[
+ {environmental_factors, [
+     {listen_port, ${EF_PORT:-8081}},
+     {data_dir, "${EF_DATA_DIR:-data}"}
+ ]},
+ {kernel, [
+     {logger_level, notice},
+     {logger, [{handler, default, logger_std_h,
+         #{formatter => {logger_formatter, #{single_line => true}}}}]}
+ ]}
+].

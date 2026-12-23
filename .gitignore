@@ -1,0 +1,7 @@
+_build/
+data/
+node_modules/
+screenshots/
+*.beam
+erl_crash.dump
+rebar3.crashdump

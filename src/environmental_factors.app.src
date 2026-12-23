@@ -1,0 +1,8 @@
+{application, environmental_factors, [
+    {description, "A deck-based dungeon crawl for a place that feels like home"},
+    {vsn, "0.1.0"},
+    {registered, [ef_sup, ef_world_server, ef_match_sup]},
+    {mod, {ef_app, []}},
+    {applications, [kernel, stdlib, crypto, cowboy, thoas]},
+    {env, []}
+]}.

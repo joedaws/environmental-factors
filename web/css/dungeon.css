@@ -1,0 +1,79 @@
+/* Exploring in first person */
+.world { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.stage { position: relative; display: grid; grid-template-rows: auto auto 1fr; min-width: 0; min-height: 0; overflow: hidden; }
+.eyes { position: absolute; inset: 0; cursor: pointer; touch-action: manipulation; }
+.dungeon-canvas { display: block; width: 100%; height: 100%; }
+.no-view { height: 100%; padding: 30% 2rem; text-align: center; background: var(--paper-shade); }
+.has-encounter .eyes { cursor: default; }
+.stage-top, .stage-foot, .stage .invites { position: relative; z-index: 1; pointer-events: none; }
+.stage-top > * > *, .stage-top > .mini, .stage-foot > *, .stage .invites > * { pointer-events: auto; }
+.stage-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; padding: .6rem; }
+.stage-where { display: grid; gap: .4rem; justify-items: start; min-width: 0; }
+.plaque { padding: .3rem .8rem .35rem; background: var(--paper-raised); border: 2px solid var(--ink); border-radius: var(--sketch-small); }
+.plaque h1 { font-size: 1.5rem; color: var(--ink); }
+.plaque p { font-size: .9rem; }
+.need-strip { display: flex; flex-wrap: wrap; gap: .1rem .1rem; padding: .25rem .5rem; min-height: 44px; align-items: center; cursor: pointer; background: var(--paper-raised); border: 2px solid var(--ink); border-radius: var(--sketch-small); }
+.mini { flex: none; width: clamp(6.8rem, 26vw, 11rem); padding: 0; cursor: pointer; overflow: hidden; background: var(--paper-raised); border: 2px solid var(--ink); border-radius: var(--sketch-small); }
+.mini-map { display: block; width: 100%; background: var(--paper-shade); }
+.mini-heading { display: block; font: .95rem/1.5 var(--hand); color: var(--ink); }
+.map-walls { fill: none; stroke: var(--ink-deep); stroke-width: 1.3; stroke-linecap: round; }
+.map-person { stroke: var(--paper-raised); stroke-width: .7; fill: var(--ink); }
+.map-person.is-player { fill: var(--crayon); }
+.map-you { fill: var(--marker); stroke: var(--ink-deep); stroke-width: 1; stroke-linejoin: round; }
+.stage-foot { grid-row: 3; align-self: end; display: grid; gap: .6rem; padding: .6rem .6rem max(.8rem, env(safe-area-inset-bottom)); min-height: 0; }
+.stage-controls { display: flex; justify-content: space-between; align-items: end; gap: .6rem; pointer-events: none !important; }
+.stage-controls > * { pointer-events: auto; }
+.openers { display: grid; gap: .3rem; }
+.pad { display: grid; grid-template-columns: repeat(3, 3.6rem); gap: .3rem; }
+.pad .button { min-height: 3.2rem; padding: 0; font-size: 1.6rem; }
+
+.meets { display: grid; gap: .4rem; justify-self: center; width: min(34rem, 100%); max-height: 34dvh; overflow-y: auto; }
+.meets > .hint { padding: .3rem .8rem; background: var(--paper-raised); border-radius: var(--sketch-small); }
+.meet { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: space-between; align-items: center; padding: .5rem .8rem; background: var(--paper-raised); border: 2px solid var(--ink); border-radius: var(--sketch-small); }
+.person-who { display: grid; font-size: .9rem; flex: 1 1 12rem; }
+.person-who strong { font: 1.25rem/1.1 var(--hand); }
+.person-who q { color: var(--ink-soft); }
+.person-actions { display: flex; gap: .4rem; }
+.encounter { justify-self: center; width: min(46rem, 100%); max-height: 56dvh; overflow-y: auto; display: grid; gap: .6rem 1.6rem; padding: .9rem 1.1rem; background: var(--paper-raised); border: 2px solid var(--crayon); border-radius: var(--sketch); animation: arrive .3s ease-out; }
+.encounter.is-settled { animation: none; }
+.encounter h2 { font-size: 1.8rem; }
+.kicker { color: var(--crayon); font: 1.05rem var(--hand); }
+.invites { display: grid; gap: .4rem; padding: 0 .6rem; }
+.invite { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .5rem .9rem; background: var(--marker); border: 2px solid var(--ink); border-radius: var(--sketch-small); }
+
+/* The notebook */
+.drawer { display: none; }
+.drawer.is-open { position: fixed; inset: 18dvh 0 0; z-index: 10; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); border-top: 2px solid var(--ink); border-radius: 22px 14px 0 0; animation: arrive .25s ease-out; }
+.drawer.is-settled { animation: none; }
+.tabs { display: flex; gap: .3rem; align-items: center; padding: .5rem .8rem 0; border-bottom: 2px solid var(--ink); }
+.tab { min-height: 44px; padding: .2rem .8rem; font: 1.15rem var(--hand); color: var(--ink); cursor: pointer; background: none; border: 2px solid transparent; border-bottom: 0; border-radius: 12px 9px 0 0; }
+.tab[aria-pressed='true'] { background: var(--ink); color: var(--paper-raised); }
+.drawer-close { margin-left: auto; padding: .2rem .4rem; }
+.page { overflow-y: auto; padding: 0 1rem 2rem; }
+.page .panel:first-child { border-top: 0; }
+.full-map { display: block; width: min(100%, 60dvh); margin: 0 auto; }
+.map-paper { fill: var(--paper-shade); stroke: var(--ink); stroke-width: 1.5; }
+.map-label circle { fill: var(--paper-raised); stroke: var(--ink); stroke-width: .8; }
+/* Region borders on the full map */
+.map-borders { fill: none; stroke: var(--ink-faint); stroke-width: .5; stroke-dasharray: 1.5 1.5; }
+.map-label.is-home circle { fill: var(--marker); }
+.map-label text { font: 7px var(--hand); fill: var(--ink-deep); text-anchor: middle; }
+.region-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
+.region-list b { white-space: nowrap; }
+.flourish { font-size: .9rem; }
+.page .me-archetype { font: 1.1rem var(--hand); color: var(--ink); }
+.record { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .5rem; margin: .3rem 0; }
+.record dt { font-size: .8rem; color: var(--ink-soft); }
+.record dd { margin: 0; font: 1.6rem/1 var(--hand); }
+.journal li { padding: .25rem 0; font-size: .9rem; }
+
+@media (min-width: 48rem) {
+    .encounter { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    .encounter-needs { grid-row: 1 / 3; grid-column: 2; }
+}
+@media (min-width: 64rem) {
+    .world { grid-template-columns: minmax(0, 1fr) 26rem; }
+    .drawer, .drawer.is-open { position: static; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border: 0; border-left: 2px solid var(--ink); border-radius: 0; animation: none; background: var(--paper); }
+    .drawer-close, .openers { display: none; }
+    .stage-controls { justify-content: center; }
+}
