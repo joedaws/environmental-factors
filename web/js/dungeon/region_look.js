@@ -1,6 +1,6 @@
 // The materials of one region: its walls, floors, ceiling and props, drawn
 // from its environment.
-import * as THREE from '/vendor/three/three.module.min.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { WALL_KINDS, drawCeiling, drawFloor, drawPost, drawWall, surfaceKey } from './surfaces.js';
 import { drawProp, propKey, propsOf } from './props.js';
 import { cutOutMaterial, textureOf } from './textures.js';

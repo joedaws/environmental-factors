@@ -1,6 +1,8 @@
 [
  {environmental_factors, [
      {listen_port, ${EF_PORT:-8081}},
+     {listen_socket, "${EF_SOCKET:-}"},
+     {site_origin, "${EF_SITE_ORIGIN:-}"},
      {data_dir, "${EF_DATA_DIR:-data}"}
  ]},
  {kernel, [

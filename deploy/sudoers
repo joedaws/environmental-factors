@@ -1,0 +1,2 @@
+# The updater may restart the game, and nothing else.
+efactors-update ALL=(root) NOPASSWD: /usr/bin/systemctl restart environmental-factors.service

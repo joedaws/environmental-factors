@@ -1,6 +1,6 @@
 // The first-person view. There is one for the whole visit: its canvas moves
 // from the exploring screen to the match screen and back.
-import * as THREE from '/vendor/three/three.module.min.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { prefersReducedMotion } from '../dom.js';
 import { createCast } from './cast.js';
 import { buildCorridors } from './corridors.js';

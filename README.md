@@ -32,8 +32,11 @@ the same network, to play with somebody else.
 | `EF_SITE` | `:8080` | The address Caddy serves. With a domain name, Caddy gets a certificate and serves HTTPS. |
 | `EF_PORT` | `8081` | The port Cowboy listens on, on this machine only. |
 | `EF_DATA_DIR` | `data` | Where the world is saved. A new directory is a new world. |
+| `EF_SOCKET` | none | A socket file to listen on in place of the port. |
+| `EF_SITE_ORIGIN` | none | Another site that may use this server, such as `https://games.example.com`. |
 
-`make test` runs the rules, world and front-end tests (the last need Node 22.7+).
+`make test` runs the rules, world, front-end and deployment tests (the last two
+need Node 22.7+).
 `make check` adds xref, Dialyzer and shellcheck.
 
 ## How to play
@@ -117,6 +120,24 @@ which is what Ubuntu ships. See `rebar.config`.
 
 There are no accounts. The browser keeps a token that is your character, so
 clearing site data loses it.
+
+## Hosting it
+
+Publishing a release on GitHub puts the page on GitHub Pages and attaches a
+signed build of the server to the release (`.github/workflows/release.yml`).
+
+    browser --- games.cyanhut.com ------ GitHub Pages
+       `------- games-api.cyanhut.com -- nginx --- socket file --- the game server
+                                                                        ^
+                       GitHub releases --- update.sh, on a timer -------'
+
+The server fetches releases itself, so this repository holds no key to it, and
+no secrets at all. `deploy/update.sh` only installs a build that GitHub signed
+for the release workflow and that tag, and goes back to the previous release if
+the new one does not start. The game runs without a network, as a user that can
+write nothing but its own world. `deploy/` has the units and the nginx site.
+
+A restart ends the matches being played. The world and everybody in it are kept.
 
 ## Borrowed
 

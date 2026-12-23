@@ -16,7 +16,7 @@
     {cowboy_websocket, cowboy_req:req(), state(), cowboy_websocket:opts()}
     | {ok, cowboy_req:req(), term()}.
 init(Req, Options) ->
-    case is_same_origin(Req) of
+    case ef_origin:is_welcome(Req) of
         true ->
             {cowboy_websocket, Req, #{player => none, window => now_ms(), received => 0},
              #{idle_timeout => ?IDLE_TIMEOUT_MS, max_frame_size => ?MAX_FRAME_BYTES,
@@ -105,24 +105,6 @@ resume_lesson(PlayerId) ->
 reply(Message, State) -> {[text(Message)], State}.
 
 text(Message) -> {text, ef_protocol:encode(Message)}.
-
-%% Browsers always send Origin. Checking it stops other websites from playing
-%% as somebody who has the game open.
-is_same_origin(Req) ->
-    case cowboy_req:header(<<"origin">>, Req) of
-        undefined -> true;
-        Origin ->
-            case uri_string:parse(Origin) of
-                #{host := OriginHost} -> OriginHost =:= host_only(cowboy_req:header(<<"host">>, Req));
-                _ -> false
-            end
-    end.
-
-host_only(HostHeader) ->
-    case uri_string:parse(<<"//", HostHeader/binary>>) of
-        #{host := Host} -> Host;
-        _ -> HostHeader
-    end.
 
 count_message(#{window := Window, received := Received} = State) ->
     Now = now_ms(),

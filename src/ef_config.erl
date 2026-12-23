@@ -8,6 +8,8 @@ get(Key) -> application:get_env(environmental_factors, Key, default(Key)).
 
 default(listen_ip) -> {127, 0, 0, 1};
 default(listen_port) -> 8081;
+default(listen_socket) -> "";
+default(site_origin) -> "";
 default(data_dir) -> "data";
 default(map_size) -> {5, 5};
 default(cells_per_region) -> 3;

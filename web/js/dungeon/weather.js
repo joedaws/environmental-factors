@@ -1,5 +1,5 @@
 // What drifts through the air around you: rain, snow, leaves and sparkles.
-import * as THREE from '/vendor/three/three.module.min.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { sequence } from './random.js';
 import { textureOf } from './textures.js';
 import { SPARKLE, WEATHERS } from './weather_kinds.js';

@@ -1,5 +1,5 @@
 // Canvas drawings as three.js textures and materials.
-import * as THREE from '/vendor/three/three.module.min.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
 
 const ANISOTROPY = 4;
 

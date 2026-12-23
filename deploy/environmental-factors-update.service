@@ -1,0 +1,19 @@
+# Looks for a new release once. The timer of the same name starts it.
+[Unit]
+Description=Update Environmental Factors to the newest release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=efactors-update
+SupplementaryGroups=efactors
+ExecStart=/usr/local/lib/environmental-factors/update.sh
+TimeoutStartSec=15min
+StateDirectory=environmental-factors-update
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/environmental-factors-update
+
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

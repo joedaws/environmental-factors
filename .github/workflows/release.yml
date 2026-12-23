@@ -1,0 +1,92 @@
+# Publishing a release on GitHub builds it, and after an approval signs it and
+# puts the web page online. The game server fetches the signed build by itself,
+# so nothing here can reach it, and there are no secrets to steal.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+env:
+  GAME_SERVER: https://games-api.cyanhut.com
+
+jobs:
+  check:
+    if: ${{ !github.event.release.prerelease }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  # Runs code from our dependencies, so it is given nothing worth having.
+  build:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+          install-hex: false
+      - run: make package
+      - run: bin/build-site.sh _build/site "${GAME_SERVER}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server
+          path: _build/environmental_factors.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _build/site
+
+  # The "production" environment waits for an approval.
+  publish-server:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: server
+      - id: sign
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: environmental_factors.tar.gz
+      - name: Add the build and its signature to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: |
+          cp "${BUNDLE}" environmental_factors.tar.gz.sigstore.json
+          gh release upload "${TAG}" environmental_factors.tar.gz environmental_factors.tar.gz.sigstore.json \
+            --repo "${GITHUB_REPOSITORY}"
+
+  publish-page:
+    needs: publish-server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

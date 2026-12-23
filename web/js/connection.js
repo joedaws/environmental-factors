@@ -1,12 +1,11 @@
 // The WebSocket to the server. Reconnects by itself, waiting a little longer
 // after each failure, and logs back in with the token kept in this browser.
+import { socketAddress } from './server.js';
 
 const TOKEN_KEY = 'environmental-factors.token';
 const FIRST_RETRY_MS = 500;
 const LONGEST_RETRY_MS = 10000;
 const PING_INTERVAL_MS = 25000;
-
-const socketAddress = () => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
 
 export const connect = ({ onMessage, onStatus }) => {
     let socket = null;

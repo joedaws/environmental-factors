@@ -1,5 +1,5 @@
 // Builds the walls, floors, ceilings and doorways of the cells around you.
-import * as THREE from '/vendor/three/three.module.min.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { HEADINGS, STEPS, ahead, isOpen, regionKey, regionOf, yawOf } from './headings.js';
 import { CELL, centerOf } from './placing.js';
 import { sequence } from './random.js';

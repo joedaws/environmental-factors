@@ -1,6 +1,6 @@
 // The people and creatures you can see. Those down the corridor have a name
 // tag; whoever you are dealing with is named on the screen itself.
-import * as THREE from '/vendor/three/three.module.min.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { FIGURE_RATIO, drawFigure } from './figures.js';
 import { cutOutMaterial, textureOf } from './textures.js';
 

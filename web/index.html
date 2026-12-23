@@ -5,20 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f2e3">
     <meta name="description" content="A deck-based dungeon crawl for a place that feels like home.">
+    <!-- Where the game server is. Empty means: the same place as this page.
+         bin/build-site.sh fills it in for a page that is hosted elsewhere. -->
+    <meta name="game-server" content="">
     <title>Environmental Factors</title>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/parts.css">
-    <link rel="stylesheet" href="/css/dungeon.css">
-    <link rel="stylesheet" href="/css/screens.css">
-    <link rel="stylesheet" href="/css/coach.css">
-    <link rel="stylesheet" href="/css/front.css">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/parts.css">
+    <link rel="stylesheet" href="css/dungeon.css">
+    <link rel="stylesheet" href="css/screens.css">
+    <link rel="stylesheet" href="css/coach.css">
+    <link rel="stylesheet" href="css/front.css">
 </head>
 <body>
     <main id="screen"><p class="loading">Finding you somewhere to start…</p></main>
     <div id="notices" role="status" aria-live="polite"></div>
     <p id="spoken" class="unseen" aria-live="polite"></p>
     <noscript>This game needs JavaScript.</noscript>
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>

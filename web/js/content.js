@@ -1,11 +1,12 @@
 // The catalog of dimensions, cards and archetypes, fetched once at startup.
+import { contentAddress } from './server.js';
 
 const indexById = (items) => new Map(items.map((item) => [item.id, item]));
 
 let catalog = null;
 
 export const loadContent = async () => {
-    const response = await fetch('/api/content');
+    const response = await fetch(contentAddress());
     if (!response.ok) throw new Error(`Loading game content failed: HTTP ${response.status}`);
     const { limit, dimensions, cards, archetypes } = await response.json();
     catalog = {
