@@ -12,6 +12,7 @@
                  | {play, binary(), ef_match:direction()}
                  | {swap, binary()}
                  | concede
+                 | lesson_next | lesson_hint | lesson_leave
                  | ping.
 
 -spec decode(binary()) -> {ok, command()} | {error, atom()}.
@@ -49,6 +50,11 @@ command(<<"play">>, #{<<"card">> := Card} = Message) when is_binary(Card) ->
            fun(Direction) -> {play, Card, Direction} end);
 command(<<"swap">>, #{<<"card">> := Card}) when is_binary(Card) -> {ok, {swap, Card}};
 command(<<"concede">>, _) -> {ok, concede};
+command(<<"start_lesson">>, _) -> {ok, {world, start_lesson}};
+command(<<"decline_lesson">>, _) -> {ok, {world, decline_lesson}};
+command(<<"lesson_next">>, _) -> {ok, lesson_next};
+command(<<"lesson_hint">>, _) -> {ok, lesson_hint};
+command(<<"lesson_leave">>, _) -> {ok, lesson_leave};
 command(_, _) -> {error, bad_message}.
 
 create(#{<<"name">> := RawName, <<"archetype">> := RawArchetype, <<"needs">> := RawNeeds})
@@ -80,6 +86,9 @@ explain(nobody_there) -> <<"They have moved on.">>;
 explain(no_encounter) -> <<"That encounter is over.">>;
 explain(no_invite) -> <<"That invitation is no longer open.">>;
 explain(wall) -> <<"There is a wall in the way.">>;
+explain(no_lesson) -> <<"The practice rooms are closed. Open them again from your page in the notebook.">>;
+explain(follow_the_note) ->
+    <<"Try what the note suggests for now. In the last room you can play it your own way.">>;
 explain(match_over) -> <<"That match is over.">>;
 explain(not_your_turn) -> <<"Wait for your turn.">>;
 explain(card_not_in_hand) -> <<"That card is not in your hand.">>;

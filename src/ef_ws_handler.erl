@@ -65,18 +65,27 @@ handle({ok, Command}, #{player := PlayerId} = State) ->
         {error, Code} -> reply(ef_protocol:error_message(Code), State)
     end.
 
-run({world, Action}, PlayerId) -> ef_world_server:act(PlayerId, Action);
-run({play, Card, Direction}, PlayerId) -> ef_match_server:play(PlayerId, Card, Direction);
-run({swap, Card}, PlayerId) -> ef_match_server:swap(PlayerId, Card);
-run(concede, PlayerId) -> ef_match_server:concede(PlayerId);
-run(_AlreadyLoggedIn, _PlayerId) -> {error, bad_message}.
+%% Somebody in the practice rooms acts there, not in the world outside.
+run(Command, PlayerId) ->
+    case ef_lesson_server:act(PlayerId, Command) of
+        {error, no_lesson} -> run_outside(Command, PlayerId);
+        Answer -> Answer
+    end.
+
+run_outside({world, Action}, PlayerId) -> ef_world_server:act(PlayerId, Action);
+run_outside({play, Card, Direction}, PlayerId) -> ef_match_server:play(PlayerId, Card, Direction);
+run_outside({swap, Card}, PlayerId) -> ef_match_server:swap(PlayerId, Card);
+run_outside(concede, PlayerId) -> ef_match_server:concede(PlayerId);
+run_outside(Lesson, _PlayerId) when Lesson =:= lesson_next; Lesson =:= lesson_hint;
+                                    Lesson =:= lesson_leave -> {error, no_lesson};
+run_outside(_AlreadyLoggedIn, _PlayerId) -> {error, bad_message}.
 
 log_in(Token, State) ->
     case ef_world_server:connect(Token) of
         {ok, PlayerId} ->
             _WorldMonitor = erlang:monitor(process, ef_world_server),
             resume_match(PlayerId),
-            {[], State#{player := PlayerId}};
+            {resume_lesson(PlayerId), State#{player := PlayerId}};
         {error, unknown_token} -> reply(#{type => need_character}, State)
     end.
 
@@ -85,6 +94,13 @@ log_in(Token, State) ->
 resume_match(PlayerId) ->
     _ = ef_match_server:show(PlayerId),
     ok.
+
+%% A browser that was away may still be showing a lesson that has since ended.
+resume_lesson(PlayerId) ->
+    case ef_lesson_server:show(PlayerId) of
+        ok -> [];
+        {error, no_lesson} -> [text(ef_lesson_view:over())]
+    end.
 
 reply(Message, State) -> {[text(Message)], State}.
 

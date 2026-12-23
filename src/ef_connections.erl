@@ -1,8 +1,8 @@
 %% @doc Finds the processes that belong to a player: open browser connections,
-%% and the match they are in. A player can have several tabs open at once.
+%% and the match or lesson they are in. A player can have several tabs open at once.
 -module(ef_connections).
 
--export([start_link/0, join/2, send/2, join_match/1, find_match/1]).
+-export([start_link/0, join/2, send/2, join_match/1, find_match/1, join_lesson/1, find_lesson/1]).
 
 -define(SCOPE, ?MODULE).
 
@@ -24,8 +24,19 @@ send(PlayerId, Message) ->
 join_match(PlayerId) -> pg:join(?SCOPE, {match, PlayerId}, self()).
 
 -spec find_match(binary()) -> {ok, pid()} | error.
-find_match(PlayerId) ->
-    case pg:get_members(?SCOPE, {match, PlayerId}) of
+find_match(PlayerId) -> find({match, PlayerId}).
+
+%% @doc Registers the calling process as the lesson a player is having.
+-spec join_lesson(binary()) -> ok.
+join_lesson(PlayerId) -> pg:join(?SCOPE, {lesson, PlayerId}, self()).
+
+-spec find_lesson(binary()) -> {ok, pid()} | error.
+find_lesson(PlayerId) -> find({lesson, PlayerId}).
+
+%% Internal
+
+find(Group) ->
+    case pg:get_members(?SCOPE, Group) of
         [Pid | _] -> {ok, Pid};
         [] -> error
     end.

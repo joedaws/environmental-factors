@@ -5,6 +5,8 @@ light, warmth, noise, smell and thirty-six other qualities suit you. Walk the
 dungeon in first person until you find one, or play cards to turn the place you
 are standing in into it.
 
+![The title page](docs/title.png)
+
 ![Meeting a creature in a corridor](docs/encounter.png)
 
 It runs in any current browser, on phones and desktops:
@@ -36,6 +38,16 @@ the same network, to play with somebody else.
 
 ## How to play
 
+**Learn it by playing.** After the opening, every new character is offered the
+practice rooms: four short matches against partners who play from a script, with
+notes that point at what to look at and say why a card is worth playing. They
+cover planning around the biggest gaps, cards that keep working, when to swap,
+and winning a match you cannot finish. The last room is a match of your own with
+a hint button. Nothing in there counts, and the way back in is on your page in
+the notebook.
+
+![A note in the practice rooms](docs/lesson.png)
+
 **Home.** You pick an archetype and get a home point: a value for six of the 40
 dimensions, which you can change. The other 34 you don't mind. Every so often,
 as you walk, your tastes drift.
@@ -51,7 +63,8 @@ distance from your home point.
 of someone to contest the region or work together. Other things find you.
 
 **Play.** Each side has a point it is steering the region toward. Hands are five
-cards, and you play two a turn, or swap one.
+cards, and you play two a turn. Swapping a card for the next in your deck costs
+one of the two.
 
 - A card moves one dimension, by up to 3 on a scale of -5 to +5, or sets a
   discrete one such as the smell. Your own cards never overshoot your target.
@@ -82,15 +95,22 @@ The server decides everything; the browser draws it and sends intentions.
 | --- | --- |
 | `priv/content/` | The dimensions, cards, archetypes, places and neighbors. Plain Erlang terms, checked when the server starts. |
 | `src/ef_env`, `ef_point`, `ef_match`, `ef_deck`, `ef_bot`, `ef_maze`, `ef_world`, `ef_meetings` | The rules, as pure functions. |
-| `src/ef_world_server`, `ef_match_server`, `ef_store` | The processes that hold the world and each match, and save it. |
+| `src/ef_lesson*`, `ef_coach` | The practice rooms: a small private world with real matches, stacked decks and a script, and the hints. |
+| `src/ef_world_server`, `ef_match_server`, `ef_lesson_server`, `ef_store` | The processes that hold the world, each match and each lesson, and save the world. |
 | `src/ef_ws_handler`, `ef_protocol`, `ef_http` | The WebSocket, and checking what comes in over it. |
 | `src/ef_*_view` | What one player is told. They never learn a rival's hand, or of a region they have not seen. |
 | `web/js/dungeon/` | The first-person view (three.js). Walls, creatures and props are drawn in code from the environment; there are no image files. |
+| `web/js/front/` | The title page and the opening scene, filmed in the same 3D view. The beats are in `places.js`. |
+| `web/js/coach.js` | The practice notes, and what they point at. |
 | `web/js/screens/` | Creating a character, exploring, playing a match. |
 
 To add a dimension: a line in `dimensions.config`, its cards in `cards.config`,
 and a symbol for it (and for its states) in `web/js/icons.js`. The tests say what
 is missing.
+
+The practice rooms are written in `priv/content/lesson.config`. The tests play
+them through and check the numbers its notes mention, so a change to the rules or
+to a card that would make a note untrue fails there.
 
 Cowboy is held at 2.17.0 because newer cowlib releases do not compile on OTP 25,
 which is what Ubuntu ships. See `rebar.config`.

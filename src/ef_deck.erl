@@ -21,9 +21,10 @@ build(Point, RivalPoint, Env) ->
     Building = lists:flatmap(fun(Need) -> building_cards(Need, Point, Env) end,
                              maps:to_list(Point)),
     Meddling = meddling_cards(Point, RivalPoint, Env),
-    Combos = combo_cards(Point, Env, Building ++ Meddling),
+    Others = [C || C <- ef_content:cards(), is_welcome(C, Point, Env)] -- (Building ++ Meddling),
+    Combos = combo_cards(Point, Env, Others),
     Chosen = Building ++ Meddling ++ Combos,
-    Surprises = ef_random:shuffle(ef_content:cards() -- Chosen),
+    Surprises = ef_random:shuffle(Others -- Combos),
     ef_random:shuffle([Id || #{id := Id} <- lists:sublist(Chosen ++ Surprises, ?DECK_SIZE)]).
 
 %% Internal
@@ -36,6 +37,15 @@ building_cards({Dimension, Target}, Point, Env) ->
     Useful = [C || #{move := Move} = C <- ef_content:cards_for(Dimension),
                    is_toward(Move, Direction)],
     best(Useful, ?CARDS_PER_CONTINUUM, Point, Env).
+
+%% The rest of the deck may be useless, but it never pushes against a need of
+%% the owner.
+is_welcome(#{dimension := Dimension, move := Move}, Point, Env) ->
+    case Point of
+        #{Dimension := Target} when is_atom(Target) -> Move =:= Target;
+        #{Dimension := Target} -> is_toward(Move, Target - maps:get(Dimension, Env));
+        _ -> true
+    end.
 
 is_toward({either, _}, _Direction) -> true;
 is_toward(_Move, 0) -> true;
@@ -53,9 +63,9 @@ is_away({either, _}, _Target) -> false;
 is_away(Move, Target) when is_integer(Move) -> Move * Target < 0;
 is_away(State, Target) -> State =/= Target.
 
-%% Cards from other dimensions whose effects happen to help.
-combo_cards(Point, Env, Taken) ->
-    Helpful = [C || #{effects := Effects} = C <- ef_content:cards() -- Taken,
+%% Cards whose effects happen to help.
+combo_cards(Point, Env, Others) ->
+    Helpful = [C || #{effects := Effects} = C <- Others,
                     effect_value(Effects, Point, Env) > 0],
     best(ef_random:shuffle(Helpful), ?COMBO_CARDS, Point, Env).
 

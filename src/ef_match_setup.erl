@@ -2,25 +2,35 @@
 %% playing toward, and what is in everybody's deck.
 -module(ef_match_setup).
 
--export([contest/3, cooperate/3]).
+-export([contest/3, contest/4, cooperate/3]).
 
--export_type([participant/0]).
+-export_type([participant/0, terms/0]).
 
 -type participant() :: #{id := binary(), name := binary(), kind := player | npc,
                          look := atom(), archetype := atom(), home := ef_point:point()}.
+%% What to do differently from an ordinary match.
+-type terms() :: #{rounds => pos_integer(), decks => {[binary()], [binary()]}}.
 
 -define(UNRAVELLING_ID, <<"unravelling">>).
 -define(UNRAVELLING_NAME, <<"The Unravelling">>).
 
 %% @doc Two characters each pull the place toward their own home point.
 -spec contest(participant(), participant(), ef_env:env()) -> ef_match:match().
+contest(First, Second, Env) -> contest(First, Second, Env, #{}).
+
+%% @doc A contest that may be shorter than usual, or played with given decks.
+-spec contest(participant(), participant(), ef_env:env(), terms()) -> ef_match:match().
 contest(#{id := FirstId, home := FirstHome} = First, #{id := SecondId, home := SecondHome} = Second,
-        Env) ->
+        Env, Terms) ->
+    {FirstDeck, SecondDeck} = case Terms of
+        #{decks := Given} -> Given;
+        _ -> {ef_deck:build(FirstHome, SecondHome, Env), ef_deck:build(SecondHome, FirstHome, Env)}
+    end,
     ef_match:new(#{
-        mode => contest, env => Env, rounds => ef_config:get(match_rounds),
+        mode => contest, env => Env,
+        rounds => maps:get(rounds, Terms, ef_config:get(match_rounds)),
         sides => [side(First), side(Second)],
-        members => [seat(First, FirstHome, SecondHome, Env),
-                    seat(Second, SecondHome, FirstHome, Env)],
+        members => [seat(First, FirstDeck), seat(Second, SecondDeck)],
         order => [FirstId, SecondId]}).
 
 %% @doc Two characters build toward the point that suits them both, while the
@@ -37,8 +47,9 @@ cooperate(#{id := FirstId, name := FirstName, home := FirstHome} = First,
     ef_match:new(#{
         mode => cooperate, env => Env, rounds => ef_config:get(match_rounds),
         sides => [Allies, side(Unravelling)],
-        members => [seat(First, Harmony, Discord, Env), seat(Second, Harmony, Discord, Env),
-                    seat(Unravelling, Discord, Harmony, Env)],
+        members => [seat(First, ef_deck:build(Harmony, Discord, Env)),
+                    seat(Second, ef_deck:build(Harmony, Discord, Env)),
+                    seat(Unravelling, ef_deck:build(Discord, Harmony, Env))],
         order => [FirstId, ?UNRAVELLING_ID, SecondId, ?UNRAVELLING_ID]}).
 
 %% Internal
@@ -46,6 +57,4 @@ cooperate(#{id := FirstId, name := FirstName, home := FirstHome} = First,
 side(#{id := Id, name := Name, home := Home}) ->
     #{name => Name, point => Home, members => [Id]}.
 
-seat(#{home := _} = Person, Point, RivalPoint, Env) ->
-    (maps:remove(home, Person))#{
-      deck => ef_deck:build(Point, RivalPoint, Env)}.
+seat(#{home := _} = Person, Deck) -> (maps:remove(home, Person))#{deck => Deck}.

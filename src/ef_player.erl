@@ -1,7 +1,7 @@
 %% @doc A player's character: who they are, where they stand, what they need.
 -module(ef_player).
 
--export([new/4, valid_name/1, step/3, drift/1, note/2, count/2, is_free/1]).
+-export([new/4, valid_name/1, step/3, look/2, set_lesson_aside/1, drift/1, note/2, count/2, is_free/1]).
 
 -export_type([player/0]).
 
@@ -11,7 +11,9 @@
                     seen := [ef_maze:cell()], steps_to_drift := pos_integer(),
                     encounter := none | binary(), match := none | binary(),
                     is_online := boolean(), home_region := none | ef_world:position(),
-                    record := #{atom() => non_neg_integer()}, journal := [binary()]}.
+                    record := #{atom() => non_neg_integer()}, journal := [binary()],
+                    %% Whether to offer the practice rooms.
+                    wants_lesson := boolean()}.
 
 -define(MAX_NAME_LENGTH, 20).
 -define(JOURNAL_LENGTH, 30).
@@ -26,7 +28,7 @@ new(Id, TokenHash, #{name := Name, archetype := Archetype, home := Home}, {Posit
       origin => Origin, motivation => Motivation, position => Position, seen => InSight,
       steps_to_drift => ef_config:get(steps_between_drifts), encounter => none, match => none,
       is_online => false, home_region => none,
-      record => #{wins => 0, losses => 0, harmonies => 0, homes => 0}, journal => []}.
+      record => #{wins => 0, losses => 0, harmonies => 0, homes => 0}, journal => [], wants_lesson => true}.
 
 %% @doc Trims a name and checks that it is short, printable and not blank.
 -spec valid_name(term()) -> {ok, binary()} | {error, bad_name}.
@@ -39,9 +41,15 @@ valid_name(_Name) -> {error, bad_name}.
 
 %% @doc Moves to a cell, and adds everything visible from there to the map.
 -spec step(player(), ef_maze:cell(), [ef_maze:cell()]) -> player().
-step(#{seen := Seen, steps_to_drift := Steps} = Player, Position, InSight) ->
-    Player#{position := Position, seen := lists:umerge(InSight, Seen),
-            steps_to_drift := Steps - 1}.
+step(#{steps_to_drift := Steps} = Player, Position, InSight) ->
+    look(Player#{position := Position, steps_to_drift := Steps - 1}, InSight).
+
+-spec look(player(), [ef_maze:cell()]) -> player().
+look(#{seen := Seen} = Player, InSight) -> Player#{seen := lists:umerge(InSight, Seen)}.
+
+%% @doc Stops offering the practice rooms to somebody who has answered.
+-spec set_lesson_aside(player()) -> player().
+set_lesson_aside(Player) -> Player#{wants_lesson := false}.
 
 %% @doc Every few steps, what a player wants from a home shifts a little.
 -spec drift(player()) -> {player(), none | {atom(), -1 | 1}}.

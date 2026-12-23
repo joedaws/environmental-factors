@@ -16,7 +16,11 @@ decodes_commands() ->
     ?assertEqual({ok, {play, <<"x">>, none}}, decode(#{type => play, card => <<"x">>})),
     ?assertEqual({ok, {play, <<"x">>, up}}, decode(#{type => play, card => <<"x">>, direction => up})),
     ?assertEqual({ok, {world, {answer_encounter, walk_on}}},
-                 decode(#{type => answer_encounter, answer => walk_on})).
+                 decode(#{type => answer_encounter, answer => walk_on})),
+    ?assertEqual({ok, {world, start_lesson}}, decode(#{type => start_lesson})),
+    ?assertEqual({ok, {world, decline_lesson}}, decode(#{type => decline_lesson})),
+    [?assertEqual({ok, Command}, decode(#{type => Command}))
+     || Command <- [lesson_next, lesson_hint, lesson_leave]].
 
 rejects_everything_else() ->
     ?assertEqual({error, bad_message}, ef_protocol:decode(<<"{not json">>)),

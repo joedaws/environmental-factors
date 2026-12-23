@@ -2,7 +2,7 @@
 %% walked away from the table. Looks one turn ahead by trying every option.
 -module(ef_bot).
 
--export([choose/2]).
+-export([choose/2, best/2]).
 
 -export_type([choice/0]).
 
@@ -17,19 +17,31 @@
 
 -spec choose(ef_match:match(), binary()) -> choice().
 choose(Match, MemberId) ->
+    case improving(Match, MemberId) of
+        {[], Fallback} -> Fallback;
+        {Improving, _} -> pick_with_whim(Improving)
+    end.
+
+%% @doc The choice that looks best one card ahead, every time.
+-spec best(ef_match:match(), binary()) -> choice().
+best(Match, MemberId) ->
+    case improving(Match, MemberId) of
+        {[], Fallback} -> Fallback;
+        {[{_Value, Best} | _], _} -> Best
+    end.
+
+%% Internal
+
+%% The plays that leave things better than they are, best first, and what to do
+%% if there are none: swap the least useful card.
+improving(Match, MemberId) ->
     #{hand := Hand} = ef_match:member(Match, MemberId),
     Now = evaluate(Match, MemberId),
     Rated = [{evaluate(After, MemberId), Choice}
              || Choice <- options(Hand), {ok, After} <- [try_play(Match, MemberId, Choice)]],
-    case [Option || {Value, _} = Option <- lists:reverse(lists:keysort(1, Rated)), Value > Now] of
-        [] ->
-            {_Value, {play, Worst, _}} = lists:min(Rated),
-            {swap, Worst};
-        Improving ->
-            pick_with_whim(Improving)
-    end.
-
-%% Internal
+    {_Value, {play, Worst, _}} = lists:min(Rated),
+    {[Option || {Value, _} = Option <- lists:reverse(lists:keysort(1, Rated)), Value > Now],
+     {swap, Worst}}.
 
 options(Hand) ->
     lists:append([options_for(ef_content:card(Id)) || Id <- lists:usort(Hand)]).

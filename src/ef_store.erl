@@ -58,8 +58,12 @@ at_rest(#{players := Players, npcs := Npcs} = World) ->
     World#{
         matches := #{}, invites := #{},
         players := maps:map(
-            fun(_, P) -> P#{is_online := false, match := none, encounter := none} end, Players),
+            fun(_, P) -> (upgraded(P))#{is_online := false, match := none, encounter := none} end,
+            Players),
         npcs := maps:filtermap(
             fun(_, #{kind := wanderer} = N) -> {true, N#{match := none}};
                (_, _Encounter) -> false
             end, Npcs)}.
+
+%% Fills in what players saved by an earlier version do not have.
+upgraded(Player) -> maps:merge(#{wants_lesson => true}, Player).

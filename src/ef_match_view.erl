@@ -1,4 +1,5 @@
-%% @doc What one player is told about a match. Hands and decks are private;
+%% @doc What one player is told about a match. A match without a turn limit has
+%% no deadline. Hands and decks are private;
 %% everything on the table, and what each side wants, is open.
 -module(ef_match_view).
 
@@ -6,7 +7,8 @@
 
 -define(RECENT_PLAYS, 12).
 
--spec for_player(binary(), ef_meetings:match_entry(), binary(), ef_match:match(), integer()) ->
+-spec for_player(binary(), ef_meetings:match_entry(), binary(), ef_match:match(),
+                 integer() | none) ->
     map().
 for_player(PlayerId, #{id := Id, mode := Mode}, Place, Match, Deadline) ->
     #{env := Env, round := Round, rounds := Rounds, table := Table, plays := Plays,
@@ -28,8 +30,11 @@ turn(Match, PlayerId, PlaysLeft, Deadline) ->
     #{name := Name, kind := Kind} = ef_match:member(Match, Current),
     #{id => Current, name => Name, kind => Kind, is_mine => Current =:= PlayerId,
       plays_left => PlaysLeft,
-      %% A duration, because a phone's clock need not agree with the server's.
-      remaining_ms => max(0, Deadline - erlang:system_time(millisecond))}.
+      remaining_ms => remaining_ms(Deadline)}.
+
+%% A duration, because a phone's clock need not agree with the server's.
+remaining_ms(none) -> null;
+remaining_ms(Deadline) -> max(0, Deadline - erlang:system_time(millisecond)).
 
 sides(#{sides := Sides} = Match) ->
     [#{name => Name, point => ef_view:point(Point), distance => Distance,

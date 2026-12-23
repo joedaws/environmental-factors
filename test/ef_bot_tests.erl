@@ -6,7 +6,8 @@ bot_test_() ->
         fun takes_a_winning_play/0,
         fun swaps_when_nothing_helps/0,
         {timeout, 60, fun finishes_every_match/0},
-        fun decks_have_the_right_size_and_help_the_owner/0]}.
+        fun decks_have_the_right_size_and_help_the_owner/0,
+        fun no_deck_works_against_its_owner/0]}.
 
 takes_a_winning_play() ->
     Hand = [<<"throw-open-the-shutters">> | ef_fixtures:filler()],
@@ -32,6 +33,23 @@ decks_have_the_right_size_and_help_the_owner() ->
     %% Someone who likes the cold does not pack a stove.
     ?assertNot(lists:member(<<"stoke-the-stove">>, Deck)),
     ?assert(lists:member(<<"leave-the-freezer-open">>, Deck)).
+
+no_deck_works_against_its_owner() ->
+    Env = ef_fixtures:env(#{}),
+    [begin
+         Deck = ef_deck:build(Mine, Theirs, Env),
+         ?assertEqual(ef_deck:size(), length(Deck)),
+         [?assertNot(is_against(ef_content:card(Card), Mine), {Id, Card}) || Card <- Deck]
+     end || #{id := Id, needs := Mine} <- ef_content:archetypes(),
+            #{needs := Theirs} <- ef_content:archetypes(), Mine =/= Theirs].
+
+%% The environment is neutral, so a need's sign is the way it has to move.
+is_against(#{dimension := Dimension, move := Move}, Needs) ->
+    case Needs of
+        #{Dimension := Target} when is_atom(Target) -> Move =/= Target;
+        #{Dimension := Target} when is_integer(Move) -> Move * Target < 0;
+        _ -> false
+    end.
 
 random_match() ->
     Env = maps:get({1, 1}, ef_env:generate(3, 3)),

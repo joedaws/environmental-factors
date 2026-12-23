@@ -10,6 +10,8 @@ const STRIDE_BOB = 0.05;
 
 const ease = (t) => t * t * (3 - 2 * t);
 
+const steady = (t) => t;
+
 const between = (from, to, t) => from + (to - from) * t;
 
 export const createWalker = ({ isStill }) => {
@@ -22,9 +24,17 @@ export const createWalker = ({ isStill }) => {
     const stepTo = (cell) => {
         const goal = centerOf(cell);
         const isFar = place === null || Math.abs(goal.x - place.x) + Math.abs(goal.z - place.z) > CELL * 1.1;
-        if (isFar || isStill()) Object.assign(pose, goal);
-        else if (goal.x !== place.x || goal.z !== place.z) step = { from: { ...pose }, to: goal, spent: 0 };
+        if (isFar || isStill()) {
+            Object.assign(pose, goal);
+            step = null;
+        }
+        else if (goal.x !== place.x || goal.z !== place.z) step = { from: { ...pose }, to: goal, spent: 0, seconds: STEP_SECONDS, pace: ease };
         place = goal;
+    };
+    const glideTo = (cell, { from, seconds }) => {
+        place = centerOf(cell);
+        Object.assign(pose, isStill() ? place : centerOf(from));
+        step = isStill() ? null : { from: { ...pose }, to: place, spent: 0, seconds, pace: steady };
     };
     const turnTo = (facing) => {
         const goal = yawOf(facing);
@@ -33,10 +43,10 @@ export const createWalker = ({ isStill }) => {
     };
     const moveStep = (seconds) => {
         step.spent += seconds;
-        const t = Math.min(1, step.spent / STEP_SECONDS);
-        pose.x = between(step.from.x, step.to.x, ease(t));
-        pose.z = between(step.from.z, step.to.z, ease(t));
-        pose.bob = Math.sin(t * Math.PI) * STRIDE_BOB;
+        const t = Math.min(1, step.spent / step.seconds);
+        pose.x = between(step.from.x, step.to.x, step.pace(t));
+        pose.z = between(step.from.z, step.to.z, step.pace(t));
+        pose.bob = step.pace === steady ? 0 : Math.sin(t * Math.PI) * STRIDE_BOB;
         if (t === 1) step = null;
     };
     const moveTurn = (seconds) => {
@@ -47,9 +57,10 @@ export const createWalker = ({ isStill }) => {
     };
     return {
         pose,
-        goTo: (cell, facing) => {
+        goTo: (cell, facing, glide) => {
             const isFirst = place === null;
-            stepTo(cell);
+            if (glide) glideTo(cell, glide);
+            else stepTo(cell);
             if (isFirst) pose.yaw = yawOf(facing);
             else turnTo(facing);
         },

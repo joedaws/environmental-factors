@@ -1,6 +1,6 @@
 /* Exploring in first person */
 .world { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
-.stage { position: relative; display: grid; grid-template-rows: auto auto 1fr; min-width: 0; min-height: 0; overflow: hidden; }
+.stage { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; min-width: 0; min-height: 0; overflow: hidden; }
 .eyes { position: absolute; inset: 0; cursor: pointer; touch-action: manipulation; }
 .dungeon-canvas { display: block; width: 100%; height: 100%; }
 .no-view { height: 100%; padding: 30% 2rem; text-align: center; background: var(--paper-shade); }
@@ -20,7 +20,7 @@
 .map-person { stroke: var(--paper-raised); stroke-width: .7; fill: var(--ink); }
 .map-person.is-player { fill: var(--crayon); }
 .map-you { fill: var(--marker); stroke: var(--ink-deep); stroke-width: 1; stroke-linejoin: round; }
-.stage-foot { grid-row: 3; align-self: end; display: grid; gap: .6rem; padding: .6rem .6rem max(.8rem, env(safe-area-inset-bottom)); min-height: 0; }
+.stage-foot { grid-row: 4; align-self: end; display: grid; gap: .6rem; padding: .6rem .6rem max(.8rem, env(safe-area-inset-bottom)); min-height: 0; }
 .stage-controls { display: flex; justify-content: space-between; align-items: end; gap: .6rem; pointer-events: none !important; }
 .stage-controls > * { pointer-events: auto; }
 .openers { display: grid; gap: .3rem; }
@@ -65,6 +65,9 @@
 .record { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .5rem; margin: .3rem 0; }
 .record dt { font-size: .8rem; color: var(--ink-soft); }
 .record dd { margin: 0; font: 1.6rem/1 var(--hand); }
+.checklist { list-style: decimal; padding-left: 1.3rem; font-size: .9rem; }
+.checklist li { padding: .15rem 0; }
+.page .panel > .button { justify-self: start; }
 .journal li { padding: .25rem 0; font-size: .9rem; }
 
 @media (min-width: 48rem) {

@@ -1,0 +1,26 @@
+/* Notes in the practice rooms, and the ring around what they are about */
+.coach { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .8rem; align-items: center; padding: .5rem .9rem .7rem; background: var(--leaf-wash); border: 2px solid var(--leaf); border-radius: var(--sketch-small); }
+.coach .kicker { color: var(--leaf); font-size: 1rem; }
+.coach h2 { font-size: 1.4rem; }
+.coach-leave { min-height: 32px; padding: 0 .2rem; font-size: 1rem; color: var(--leaf); }
+.coach-text { grid-column: 1 / -1; display: grid; gap: .25rem; font-size: .95rem; line-height: 1.38; }
+.coach > .button:not(.coach-leave) { grid-column: 1 / -1; justify-self: end; }
+.coach-prompt { font: 1.15rem/1.2 var(--hand); color: var(--leaf); }
+.coach-hint { padding: .3rem .6rem; background: var(--paper-raised); border-radius: 8px; }
+.stage > .coach { z-index: 1; margin: 0 .6rem; }
+.match > .coach { position: sticky; top: .4rem; z-index: 6; }
+
+.is-pointed { outline: 4px solid var(--marker); outline-offset: 2px; box-shadow: 0 0 0 8px var(--leaf); animation: beckon 1.3s ease-in-out infinite; }
+.panel.is-pointed { padding-inline: .6rem; border-radius: var(--sketch-small); }
+.card.is-pointed, .cards.is-pointed { outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--leaf); }
+
+@keyframes beckon { 50% { outline-color: var(--leaf); } }
+@media (min-width: 48rem) {
+    .coach { grid-template: 'kicker leave' auto 'text next' auto / minmax(0, 1fr) auto; }
+    .coach .kicker { grid-area: kicker; }
+    .coach-leave { grid-area: leave; }
+    .coach-text { grid-area: text; font-size: 1rem; }
+    .coach > .button:not(.coach-leave) { grid-area: next; }
+    /* Between the plaque and the mini-map, clear of whoever stands ahead. */
+    .stage > .coach { position: absolute; top: .6rem; left: 50%; width: min(34rem, calc(100% - 26rem)); margin: 0; translate: -50%; }
+}

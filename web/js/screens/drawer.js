@@ -45,20 +45,32 @@ const mapPage = (world, facing) => [
 const notes = (title, entries, length) => entries.length > 0 && el('section', { class: 'panel' }, el('h3', {}, title),
     el('ol', { class: 'journal' }, entries.slice(0, length).map((note) => el('li', {}, note))));
 
-const mePage = ({ me, news }) => [
+const CHECKLIST = [
+    'Which gaps are biggest, and which needs do you share with the other side?',
+    'Does a card do two jobs, or wake an effect that is waiting on the table? Play it first.',
+    'Nothing in your hand helps? Swap. Your effects go off all the same.',
+    'In the last round, take whatever moves the difference between you most.',
+];
+
+const practicePanel = (onStartLesson) => el('section', { class: 'panel' }, el('h3', {}, 'Planning a turn'),
+    el('ol', { class: 'checklist' }, CHECKLIST.map((question) => el('li', {}, question))),
+    el('button', { type: 'button', class: 'button', onclick: onStartLesson }, 'Go to the practice rooms'));
+
+const mePage = ({ me, news }, isPractising, onStartLesson) => [
     el('section', { class: 'panel' }, el('h2', {}, me.name), el('p', { class: 'me-archetype' }, archetypeName(me.archetype)),
         el('p', {}, me.origin), el('p', {}, me.motivation),
         el('dl', { class: 'record' }, [['Homes', me.record.homes], ['Contests', me.record.wins], ['Harmonies', me.record.harmonies], ['Losses', me.record.losses]]
             .map(([label, count]) => el('div', {}, el('dt', {}, label), el('dd', {}, count)))),
         el('p', { class: 'hint' }, `Tastes change: yours will shift in ${me.steps_to_drift} ${me.steps_to_drift === 1 ? 'step' : 'steps'}.`)),
+    !isPractising && practicePanel(onStartLesson),
     notes('Journal', me.journal, JOURNAL_LENGTH),
     notes('News of the world', news, NEWS_LENGTH),
 ];
 
 /** page is null when a phone has it closed; wide screens then show the first. */
-export const drawer = (world, here, { page, facing, openSections }, { onOpenPage }) => {
+export const drawer = (world, here, { page, facing, openSections, isPractising }, { onOpenPage, onStartLesson }) => {
     const shown = page ?? PAGES[0][0];
-    const pages = { place: () => placePage(world, here, openSections), map: () => mapPage(world, facing), me: () => mePage(world) };
+    const pages = { place: () => placePage(world, here, openSections), map: () => mapPage(world, facing), me: () => mePage(world, isPractising, onStartLesson) };
     return el('aside', { class: `drawer${page ? ' is-open' : ''}`, 'aria-label': 'Notebook' },
         el('nav', { class: 'tabs' },
             PAGES.map(([id, label]) => el('button', { type: 'button', class: 'tab', 'aria-pressed': String(id === shown), onclick: () => onOpenPage(id) }, label)),

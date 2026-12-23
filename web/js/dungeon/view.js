@@ -112,13 +112,14 @@ const createDungeonView = (canvas) => {
     return {
         canvas,
         /** regions: [{x, y, env}], people: from placing.js, already placed.
-         *  isLifted: something covers the bottom of the view. */
-        show: ({ dungeon, regions, cell, facing, people, isLifted }) => {
+         *  isLifted: something covers the bottom of the view.
+         *  glide: {from, seconds}, to drift to the cell from another one. */
+        show: ({ dungeon, regions, cell, facing, people, isLifted, glide = null }) => {
             const envs = regions.map(({ x, y, env }) => ({ id: regionKey({ x, y }), env }));
             const envOf = (id) => envs.find((region) => region.id === id).env;
             rebuild({ cells: dungeon.seen, span: dungeon.span, envOf, cell, envs });
             setAir(envOf(regionKey(regionOf(cell, dungeon.span))));
-            walker.goTo(cell, facing);
+            walker.goTo(cell, facing, glide);
             cast.set(people);
             if (isRaised === isLifted) return;
             isRaised = isLifted;

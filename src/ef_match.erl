@@ -5,10 +5,11 @@
 %% there, whoever's point is closest after the last round wins.
 -module(ef_match).
 
--export([new/1, play/4, swap/3, concede/2]).
+-export([new/1, play/4, swap/3, concede/2, apply_choice/3]).
 -export([current/1, member/2, side_of/2, point_of/2, distances/1, is_over/1]).
 
--export_type([match/0, member/0, side/0, outcome/0, step/0, play/0, table_effect/0, direction/0]).
+-export_type([match/0, member/0, side/0, outcome/0, step/0, play/0, table_effect/0, direction/0,
+              rule_error/0]).
 
 -type member_id() :: binary().
 -type member() :: #{id := member_id(), name := binary(), kind := player | npc,
@@ -78,6 +79,12 @@ swap(Match, MemberId, CardId) ->
             {ok, finish_play(grant_plays(Recorded, Steps), MemberId)};
         {error, _} = Error -> Error
     end.
+
+%% @doc Plays or swaps, whichever was chosen.
+-spec apply_choice(match(), member_id(), ef_bot:choice()) -> {ok, match()} | {error, rule_error()}.
+apply_choice(Match, MemberId, {play, CardId, Direction}) ->
+    play(Match, MemberId, CardId, Direction);
+apply_choice(Match, MemberId, {swap, CardId}) -> swap(Match, MemberId, CardId).
 
 %% @doc Gives the match to the other side, whoever's turn it is.
 -spec concede(match(), member_id()) -> {ok, match()} | {error, match_over}.

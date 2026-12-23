@@ -78,8 +78,8 @@ export const createScreen = ({ onCreate }) => {
     showNeeds();
     showArchetypes();
     root.append(
-        el('header', { class: 'title' }, el('h1', {}, 'Environmental Factors'),
-            el('p', {}, 'Some like it hot, some like it cold. Go and find, or make, the place where you would thrive.')),
+        el('header', { class: 'title' }, el('h1', {}, 'Seeking a home…'),
+            el('p', {}, 'Some like it hot, some like it cold. What about you?')),
         el('form', { class: 'create-form', onsubmit: submit },
             el('section', { class: 'create-who' }, el('h2', {}, 'Who are you?'), archetypeList),
             el('section', { class: 'create-home' }, el('h2', {}, 'What does home feel like?'),

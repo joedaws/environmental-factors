@@ -77,10 +77,8 @@ call(PlayerId, Request) ->
             end
     end.
 
-apply_request(Match, MemberId, {play, CardId, Direction}) ->
-    ef_match:play(Match, MemberId, CardId, Direction);
-apply_request(Match, MemberId, {swap, CardId}) -> ef_match:swap(Match, MemberId, CardId);
-apply_request(Match, MemberId, concede) -> ef_match:concede(Match, MemberId).
+apply_request(Match, MemberId, concede) -> ef_match:concede(Match, MemberId);
+apply_request(Match, MemberId, Choice) -> ef_match:apply_choice(Match, MemberId, Choice).
 
 reply_or_stop(#{match := Match} = State) ->
     case ef_match:is_over(Match) of

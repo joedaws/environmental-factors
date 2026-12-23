@@ -34,6 +34,8 @@ export const createExplorer = (view) => {
 
     return {
         facing: () => facing,
+        /** Somewhere else entirely, so look for a corridor again. */
+        lookAfresh: () => { facing = null; },
         /** Turn to whoever a match has just begun with, if they are next door. */
         faceRival: (world, match) => {
             const rivals = match.sides[2 - match.my_side].members.map(({ id }) => id);

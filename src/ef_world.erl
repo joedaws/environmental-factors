@@ -6,7 +6,7 @@
 %% map of regions; each region covers a square block of cells.
 -module(ef_world).
 
--export([new/0, add_player/3, find_player/2, set_online/3, move/3, wander/1]).
+-export([new/0, add_player/3, find_player/2, set_online/3, move/3, walk/3, look_around/2, wander/1]).
 -export([region_at/2, position_of/2, in_sight/2, player/2, online_players/1]).
 -export([people_where/2, is_within_reach/3, is_busy/2]).
 -export([update_player/3, put_npc/2, take_npc/2, settle/2, announce/2]).
@@ -73,13 +73,28 @@ set_online(World, PlayerId, IsOnline) ->
 %% @doc Walks one cell. Taking a step may start an encounter, and every so
 %% many steps the walker's tastes drift.
 -spec move(world(), binary(), ef_maze:heading()) -> {ok, world()} | {error, busy | wall}.
-move(#{maze := Maze} = World, PlayerId, Heading) ->
+move(World, PlayerId, Heading) ->
+    case walk(World, PlayerId, Heading) of
+        {ok, Walked} -> {ok, maybe_encounter(Walked, PlayerId)};
+        {error, _} = Error -> Error
+    end.
+
+%% @doc Walks one cell without meeting anybody new.
+-spec walk(world(), binary(), ef_maze:heading()) -> {ok, world()} | {error, busy | wall}.
+walk(#{maze := Maze} = World, PlayerId, Heading) ->
     #{position := From} = Player = player(World, PlayerId),
     case {ef_player:is_free(Player), ef_maze:is_open(Maze, From, Heading)} of
         {false, _} -> {error, busy};
         {true, false} -> {error, wall};
         {true, true} -> {ok, arrive(World, PlayerId, ef_maze:neighbor(From, Heading))}
     end.
+
+%% @doc Adds what a player can see from where they stand to their map.
+-spec look_around(world(), binary()) -> world().
+look_around(World, PlayerId) ->
+    update_player(World, PlayerId, fun(#{position := Cell} = P) ->
+        ef_player:look(P, in_sight(World, Cell))
+    end).
 
 %% @doc Every idle wanderer takes a step, except those with company: they stay
 %% to see what the player in front of them wants.
@@ -164,7 +179,7 @@ arrive(World, PlayerId, To) ->
         {Player, Change} = ef_player:drift(ef_player:step(P, To, in_sight(World, To))),
         note_drift(Player, Change)
     end),
-    maybe_encounter(settle(Walked, PlayerId), PlayerId, To).
+    settle(Walked, PlayerId).
 
 note_drift(Player, none) -> Player;
 note_drift(Player, {Dimension, Step}) ->
@@ -172,7 +187,8 @@ note_drift(Player, {Dimension, Step}) ->
 
 %% Nothing jumps out while there is already somebody in front of the player,
 %% or while a match is reshaping the region.
-maybe_encounter(World, PlayerId, Cell) ->
+maybe_encounter(World, PlayerId) ->
+    #{position := Cell} = player(World, PlayerId),
     IsMet = ef_random:chance(ef_config:get(encounter_chance)),
     IsQuiet = not is_busy(World, position_of(World, Cell)) andalso is_alone(World, Cell),
     case IsMet andalso IsQuiet of

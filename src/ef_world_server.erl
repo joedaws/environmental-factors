@@ -12,7 +12,8 @@
                 | {answer_encounter, contest | cooperate | walk_on}
                 | {approach, binary(), contest | cooperate}
                 | {invite, binary(), contest | cooperate}
-                | {answer_invite, binary(), accept | decline}.
+                | {answer_invite, binary(), accept | decline}
+                | start_lesson | decline_lesson.
 -type state() :: #{world := ef_world:world(),
                    connections := #{reference() => binary()},
                    matches := #{reference() => binary()},
@@ -68,6 +69,9 @@ handle_call({act, PlayerId, Action}, _From, #{world := World} = State) ->
     case apply_action(World, PlayerId, Action) of
         {ok, NewWorld} -> {reply, ok, changed(State#{world := NewWorld})};
         {match, NewWorld, Entry, Match} -> {reply, ok, open_match(State, NewWorld, Entry, Match)};
+        {lesson, NewWorld, Player} ->
+            {ok, _Pid} = ef_lesson_sup:start_lesson(Player),
+            {reply, ok, changed(State#{world := NewWorld})};
         {error, _} = Error -> {reply, Error, State}
     end;
 handle_call({match_finished, MatchId, Match}, _From, #{world := World} = State) ->
@@ -106,7 +110,17 @@ apply_action(World, Id, {answer_encounter, Answer}) ->
 apply_action(World, Id, {approach, NpcId, Mode}) -> ef_meetings:approach(World, Id, NpcId, Mode);
 apply_action(World, Id, {invite, ToId, Mode}) -> ef_meetings:invite(World, Id, ToId, Mode);
 apply_action(World, Id, {answer_invite, InviteId, Answer}) ->
-    ef_meetings:answer_invite(World, Id, InviteId, Answer).
+    ef_meetings:answer_invite(World, Id, InviteId, Answer);
+apply_action(World, Id, decline_lesson) -> {ok, set_lesson_aside(World, Id)};
+apply_action(World, Id, start_lesson) ->
+    Player = ef_world:player(World, Id),
+    case ef_player:is_free(Player) of
+        true -> {lesson, set_lesson_aside(ef_meetings:drop_invites(World, Id), Id), Player};
+        false -> {error, busy}
+    end.
+
+set_lesson_aside(World, Id) ->
+    ef_world:update_player(World, Id, fun ef_player:set_lesson_aside/1).
 
 connected(#{world := World, connections := Connections} = State, PlayerId, Pid) ->
     ok = ef_connections:join(PlayerId, Pid),

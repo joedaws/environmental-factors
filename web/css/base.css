@@ -45,6 +45,7 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--marker); outline-offset: 1px; box-shadow: 0 0 0 5px var(--ink); }
 
 .loading { padding: 30vh 1rem; text-align: center; font: 1.4rem var(--hand); color: var(--ink); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hint { color: var(--ink-soft); font-size: .9rem; }
 .is-mine { --side: var(--ink); --side-wash: #e3e6f7; }
 .is-rival { --side: var(--crayon); --side-wash: var(--crayon-wash); }

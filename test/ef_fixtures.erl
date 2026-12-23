@@ -8,6 +8,7 @@ load() ->
         {error, {already_loaded, _}} -> ok
     end,
     ef_content:load(),
+    ef_lesson_script:load(),
     rand:seed(exsss, {1, 2, 3}),
     ok.
 

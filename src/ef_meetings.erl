@@ -3,7 +3,7 @@
 -module(ef_meetings).
 
 -export([answer_encounter/3, approach/4, invite/4, answer_invite/4, drop_invites/2]).
--export([finish/3, abandon/2]).
+-export([finish/3, abandon/2, participant/1]).
 
 -export_type([match_entry/0, invite/0, started/0]).
 
@@ -88,6 +88,14 @@ finish(#{matches := Matches, regions := Regions} = World, MatchId, Match) ->
 abandon(#{matches := Matches} = World, MatchId) ->
     release(World, maps:get(MatchId, Matches)).
 
+%% @doc What a match needs to know about a player or a neighbor.
+-spec participant(ef_player:player() | ef_world:npc()) -> ef_match_setup:participant().
+participant(#{token_hash := _} = Player) ->
+    #{archetype := Archetype} = Player,
+    (maps:with([id, name, archetype, home], Player))#{kind => player, look => Archetype};
+participant(#{greeting := _} = Npc) ->
+    (maps:with([id, name, look, archetype, home], Npc))#{kind => npc}.
+
 %% Internal: starting
 
 respond(World, _PlayerId, #{id := NpcId}, walk_on) -> {ok, ef_world:take_npc(World, NpcId)};
@@ -139,12 +147,6 @@ open(#{matches := Matches} = World, Mode, Position, People, Match) ->
 join(World, PlayerId, MatchId) ->
     ef_world:update_player(drop_invites(World, PlayerId), PlayerId,
                            fun(P) -> P#{match := MatchId} end).
-
-participant(#{token_hash := _} = Player) ->
-    #{archetype := Archetype} = Player,
-    (maps:with([id, name, archetype, home], Player))#{kind => player, look => Archetype};
-participant(#{greeting := _} = Npc) ->
-    (maps:with([id, name, look, archetype, home], Npc))#{kind => npc}.
 
 %% Internal: finishing
 

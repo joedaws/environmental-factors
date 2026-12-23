@@ -17,8 +17,8 @@ for_player(#{news := News} = World, PlayerId) ->
 %% Internal
 
 me(World, #{home := Home, position := Cell, match := Match} = Player) ->
-    Shown = maps:with([id, name, archetype, origin, motivation, steps_to_drift, record, journal],
-                      Player),
+    Shown = maps:with([id, name, archetype, origin, motivation, steps_to_drift, record, journal,
+                       wants_lesson], Player),
     Shown#{needs => ef_view:point(Home), cell => xy(Cell),
            region => xy(ef_world:position_of(World, Cell)), is_in_match => Match =/= none}.
 

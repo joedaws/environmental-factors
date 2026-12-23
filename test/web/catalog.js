@@ -14,6 +14,13 @@ export const archetypeIds = [...read('archetypes').matchAll(/\{archetype,\s*(\w+
 
 export const neighborLooks = [...read('neighbors').matchAll(/\{(?:wanderer|encounter),\s*"[^"]*",\s*(\w+)/g)].map(([, look]) => look);
 
+export const cardIds = [...read('cards').matchAll(/\{card,\s*"([^"]*)"/g)].map(([, name]) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+
+const AWAITS = '(?:\\w+|\\{(?:select|swap), "[^"]+"\\}|\\{play, "[^"]+", \\w+\\})';
+
+/** The places that the notes in the practice rooms point at. */
+export const lessonLooks = [...read('lesson').matchAll(new RegExp(`\\{${AWAITS}, (\\w+), "`, 'g'))].map(([, look]) => look);
+
 export const plainEnv = () => Object.fromEntries([
     ...continuums.map((id) => [id, 0]),
     ...[...discretes].map(([id, [first]]) => [id, first]),

@@ -6,6 +6,7 @@
 -spec start(application:start_type(), term()) -> {ok, pid()} | {error, term()}.
 start(_Type, _Args) ->
     ok = ef_content:load(),
+    ok = ef_lesson_script:load(),
     case ef_sup:start_link() of
         {ok, Pid} ->
             case ef_http:start() of

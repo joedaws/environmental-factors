@@ -8,6 +8,7 @@
 -export([cards/0, card/1, find_card/1, cards_for/1]).
 -export([archetypes/0, archetype/1, find_archetype/1]).
 -export([places/0, wanderers/0, encounters/0]).
+-export([read/1]).
 
 -export_type([dimension/0, card/0, effect/0, condition/0, action/0, move/0,
               archetype/0, character/0]).
@@ -99,14 +100,16 @@ wanderers() -> persistent_term:get(?KEY(wanderers)).
 -spec encounters() -> [character()].
 encounters() -> persistent_term:get(?KEY(encounters)).
 
-%% Internal
-
+%% @doc The terms in one of the files in priv/content.
+-spec read(file:filename()) -> [term()].
 read(File) ->
     Path = filename:join([code:priv_dir(environmental_factors), "content", File]),
     case file:consult(Path) of
         {ok, Terms} -> Terms;
         {error, Reason} -> error({unreadable_content, Path, file:format_error(Reason)})
     end.
+
+%% Internal
 
 dimension_from_term({continuum, Id, Label, Positive, Negative}) ->
     #{id => Id, kind => continuum, label => text(Label),

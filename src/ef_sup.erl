@@ -16,5 +16,6 @@ init([]) ->
     {ok, {#{strategy => one_for_all, intensity => ?MAX_RESTARTS, period => ?RESTART_PERIOD_S}, [
         #{id => ef_connections, start => {ef_connections, start_link, []}},
         #{id => ef_match_sup, start => {ef_match_sup, start_link, []}, type => supervisor},
+        #{id => ef_lesson_sup, start => {ef_lesson_sup, start_link, []}, type => supervisor},
         #{id => ef_world_server, start => {ef_world_server, start_link, []}}
     ]}}.

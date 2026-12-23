@@ -1,7 +1,7 @@
 %% @doc The dungeon: square cells joined by openings, walls everywhere else.
 -module(ef_maze).
 
--export([generate/2, exits/2, is_open/3, neighbor/2, sight/3, to_view/2]).
+-export([generate/2, join/3, exits/2, is_open/3, neighbor/2, sight/3, to_view/2]).
 
 -export_type([maze/0, cell/0, heading/0]).
 
@@ -21,6 +21,14 @@ generate(Width, Height) ->
                                             Y <- lists:seq(0, Height - 1)]),
     Start = {Width div 2, Height div 2},
     open_dead_ends(carve([Start], #{Start => true}, Solid)).
+
+%% @doc Opens the wall between a cell and the one next to it.
+-spec join(maze(), cell(), heading()) -> maze().
+join(Maze, Cell, Heading) ->
+    Next = neighbor(Cell, Heading),
+    Back = opposite(Heading),
+    maps:update_with(Next, fun(Exits) -> [Back | Exits] end,
+                     maps:update_with(Cell, fun(Exits) -> [Heading | Exits] end, Maze)).
 
 -spec exits(maze(), cell()) -> [heading()].
 exits(Maze, Cell) -> maps:get(Cell, Maze).
@@ -58,7 +66,7 @@ carve([Cell | Trail] = Path, Visited, Maze) ->
         [] -> carve(Trail, Visited, Maze);
         _ ->
             {Heading, Next} = ef_random:pick(Untouched),
-            carve([Next | Path], Visited#{Next => true}, open(Maze, Cell, Heading))
+            carve([Next | Path], Visited#{Next => true}, join(Maze, Cell, Heading))
     end.
 
 open_dead_ends(Maze) ->
@@ -70,17 +78,11 @@ open_dead_end(Cell, Maze) ->
     case exits(Maze, Cell) of
         [_Only] ->
             case ef_random:chance(?LOOPINESS) of
-                true -> open(Maze, Cell, ef_random:pick(Closed));
+                true -> join(Maze, Cell, ef_random:pick(Closed));
                 false -> Maze
             end;
         _OpenedByItsNeighbor -> Maze
     end.
-
-open(Maze, Cell, Heading) ->
-    Next = neighbor(Cell, Heading),
-    Back = opposite(Heading),
-    maps:update_with(Next, fun(Exits) -> [Back | Exits] end,
-                     maps:update_with(Cell, fun(Exits) -> [Heading | Exits] end, Maze)).
 
 look(_Maze, _Cell, _Heading, 0) -> [];
 look(Maze, Cell, Heading, Depth) ->
